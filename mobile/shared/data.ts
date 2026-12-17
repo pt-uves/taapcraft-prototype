@@ -16,7 +16,7 @@ export type Vertical = {
 
 const L = (s: string): Section[] => s.split("|").map((x) => { const [name, icon, q] = x.split(":"); return { name, icon, mode: q ? "quote" : "list" }; });
 
-// Icon names are Ionicons. Section names follow the screens the client shared in meeting 3.
+// Icon names are Ionicons.
 export const verticals: Vertical[] = [
   { key: "food", name: "Food", img: "food", icon: "restaurant-outline", tint: "#0d9488", title: "Food", sub: "Coming soon to TaapCraft", hero: "dinner", supply: "soon", partners: "Vendor sign-up only", sections: [] },
   { key: "travel", name: "Travel", img: "plane", icon: "airplane-outline", tint: "#7c3aed", title: "Where to next?", sub: "Stays, flights, tours and tickets in one basket", hero: "maldives", supply: "partner", partners: "Travel Compositor, AttractionTickets.com", sections: L("Hotels:bed-outline|Flights:airplane-outline|Packages:briefcase-outline|Transfers:car-outline|Closed tours:map-outline|City breaks:business-outline|Villas:home-outline|Attraction tickets:ticket-outline|Cruises:boat-outline|Sports & events:trophy-outline|Disney:sparkles-outline") },

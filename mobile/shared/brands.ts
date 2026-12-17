@@ -1,4 +1,4 @@
-// Retail brands from the client's brand slide (meeting 3). Names only: logos need each brand's permission.
+// Retail brands. Names only, no logos.
 export type Segment = { name: string; icon: string; tint: string; img: string; brands: string[]; more?: string };
 const S = (name: string, icon: string, tint: string, img: string, brands: string, more?: string): Segment => ({ name, icon, tint, img, brands: brands.split(", "), more });
 /** `more` is the marketplace that carries the wider range for that segment. */
@@ -23,7 +23,7 @@ export const segments: Segment[] = [
   S("Lifestyle, Activities & Wellness", "bicycle", "#0d9488", "bikes", "Halfords, Evans Cycles, Sigma Sports, Cyclestore, Stewart Golf, Holland & Barrett, Simply Supplements"),
 ];
 export const allBrands = [...new Set(segments.flatMap((s) => s.brands))];
-/** Suppliers named on the client's Money and Business Services screens. */
+/** Suppliers on the Money and Business Services screens. */
 export const suppliers: [RegExp, string[]][] = [
   [/business energy/i, ["British Gas", "E.ON", "SSE"]], [/business insurance/i, ["AXA", "HSBC", "Zurich"]], [/business mobile/i, ["O2", "Vodafone", "Three"]], [/accounting/i, ["TaxAssist", "Xero", "QuickBooks"]],
   [/energy/i, ["Octopus Energy", "British Gas", "E.ON"]], [/broadband/i, ["Sky", "BT", "Virgin Media"]], [/mobile|sim/i, ["O2", "Vodafone", "EE"]], [/sell my car/i, ["carwow", "Partner B", "Partner C"]],

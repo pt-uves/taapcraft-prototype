@@ -1,4 +1,4 @@
-// Building blocks that repeat across the client's meeting 3 screens.
+// Building blocks that repeat across screens.
 import { useState, type ReactNode } from "react";
 import { TextInput, View, type ViewStyle } from "react-native";
 import Svg, { Path, Rect } from "react-native-svg";
@@ -6,7 +6,7 @@ import { Avatar, Badge, Bot, Btn, C, Card, G, Grad, Icon, IconBtn, Img, ListingP
 import { byId, price } from "@shared/core.ts";
 import type { Listing } from "@shared/data.ts";
 
-/** Skyline header with a back arrow, then the page title underneath, as on the client's landing screens. */
+/** Skyline header with a back arrow, then the page title underneath. */
 export const SkyHead = ({ h = 176 }: { h?: number }) => <Skyline h={h} left={<Row g={0} style={{ marginLeft: -10 }}><IconBtn n="chevron-back" s={25} label="Back" on={back} /><Logo s={23} /></Row>} />;
 export const Page = ({ children, tab = "Home", footer, gap = 18 }: { children?: ReactNode; tab?: string; footer?: ReactNode; gap?: number }) => <Screen tab={tab} gap={gap} footer={footer} head={<SkyHead />}>{children}</Screen>;
 

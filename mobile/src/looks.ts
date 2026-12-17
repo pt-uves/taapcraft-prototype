@@ -7,7 +7,7 @@ export const looks: Look[] = [
   { id: "bold", t: "Bold Stripe Look", n: "2-piece look", img: "model2", items: ["widelegs", "boots"], price: 124, was: 178, in: ["Trendy"] },
   { id: "date", t: "Date Night Look", n: "3-piece look", img: "satin", items: ["satin", "heels", "earrings"], price: 139, was: 156, in: ["Seasonal", "Based on My Wardrobe"] },
 ];
-/** Body types and edits. Edit names are the client's working titles; celebrity names need permission before launch, so photos show clothes only. */
+/** Body types and edits. Photos show clothes only. */
 export const edits: Record<string, { img: string; sub: string; items: string[] }> = {
   Petite: { img: "f5", sub: "Cropped lengths and high waists", items: ["floral", "jeans", "blazerset", "heels"] }, Tall: { img: "model2", sub: "Longer inside legs and sleeves", items: ["widelegs", "satin", "jeans", "boots"] }, Curvy: { img: "floral", sub: "Cuts that define the waist", items: ["floral", "satin", "embroidered", "blazerset"] }, Maternity: { img: "maternity", sub: "Soft stretch for every stage", items: ["matdress", "lounge", "sbag"] }, Athletic: { img: "model1", sub: "Structure through the shoulder", items: ["lounge", "blazerset", "jeans", "airmax"] },
   "Zendaya Style": { img: "coat", sub: "Sharp tailoring, clean lines", items: ["blazerset", "widelegs", "heels", "sbag"] }, "Hailey Edit": { img: "jeans", sub: "Off-duty basics", items: ["jeans", "lounge", "boots", "sunnies"] }, "Rihanna Vibes": { img: "bag2", sub: "One loud piece, worn well", items: ["satin", "sbag", "heels"] }, "Deepika Glam": { img: "earrings", sub: "Occasion dressing with shine", items: ["embroidered", "earrings", "heels"] }, "Harry Styles": { img: "blazer", sub: "Relaxed suits and colour", items: ["suit", "boots", "bomber"] },

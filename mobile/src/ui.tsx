@@ -85,7 +85,7 @@ export function Bot({ s = 40, full }: { s?: number; full?: boolean }) {
     <Path d="M36 50 Q43 40 50 50" stroke="#4ff5f0" strokeWidth="5" strokeLinecap="round" fill="none" /><Path d="M70 50 Q77 40 84 50" stroke="#4ff5f0" strokeWidth="5" strokeLinecap="round" fill="none" /><Path d="M52 60 Q60 68 68 60" stroke="#4ff5f0" strokeWidth="4" strokeLinecap="round" fill="none" />
   </Svg>;
 }
-/** The glowing AskTaapi bar from the client's home screen. */
+/** The glowing AskTaapi bar. */
 export function AskBar({ ph = "Ask, plan or book anything...", mic }: { ph?: string; mic?: boolean }) {
   const [q, set] = useState(""); const send = () => { go(`/chat-ai?q=${q.trim() ? encodeURIComponent(q.trim()) : ""}`); set(""); };
   const input = <View style={{ flex: 1, flexDirection: "row", alignItems: "center", backgroundColor: "#fff", borderRadius: 24, height: mic ? 48 : 42, paddingLeft: 12, paddingRight: mic ? 6 : 4 }}>

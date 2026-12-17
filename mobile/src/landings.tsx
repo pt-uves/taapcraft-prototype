@@ -1,4 +1,4 @@
-// One template for every category page the client showed with the same layout: title, search, tiles, featured cards.
+// One template for every category page with the same layout: title, search, tiles, featured cards.
 import { useState } from "react";
 import { View } from "react-native";
 import { Btn, C, Card, Grad, HScroll, Icon, Img, Pills, Row, Section, T, Tap, Tile, go, toast, useStore } from "./ui";
@@ -50,7 +50,7 @@ export function Landing({ k }: { k: string }) {
     {!d.more && ls.length > 2 && <Section t="Popular now" on={() => go(`/list/${k}`)}><HScroll>{ls.map((l) => <Tile key={l.id} l={l} w={168} />)}</HScroll></Section>}
   </Page>;
 }
-/** Shopping: the client's 18 retail segments and 89 brands. */
+/** Shopping: 18 retail segments and 89 brands. */
 export function Shopping() {
   const s = useStore((x) => x), deals = rank(visible(s).filter((l) => l.source === "marketplacer" && l.was), s).slice(0, 8);
   return <Page><Title icon="bag-handle-outline" tint="#db2777" t="Shopping" sub={`${segments.length} departments. One basket, one checkout.`} img="shopping" /><SearchBar ph="Search products, brands or Ask Taapi..." />
@@ -58,7 +58,7 @@ export function Shopping() {
     <Section t="Brands" more={`All ${allBrands.length}`} on={() => go("/brands")}><HScroll gap={8}>{["Selfridges", "Currys", "Lego", "Boots", "Sonos", "Decathlon", "Tesco", "Goldsmiths"].map((b) => <Tap key={b} on={() => go(`/brand/${b}`)} label={b} style={{ height: 54, paddingHorizontal: 18, borderRadius: 16, backgroundColor: "#fff", borderWidth: 1, borderColor: C.line, justifyContent: "center" }}><T s={15} w={800}>{b}</T></Tap>)}</HScroll></Section>
     <Section t="Deals today"><HScroll>{deals.map((l) => <Tile key={l.id} l={l} w={168} />)}</HScroll></Section><TaapiCard t="AskTaapi Shopping" sub="Tell me what you need, your size and your budget." q="Find trainers under £100" /></Page>;
 }
-/** Motors, as on the client's carwow screen. */
+/** Motors landing page. */
 export function Motors() {
   const [tab, setTab] = useState("Find a car"), [chip, setChip] = useState("Used"), [make, setMake] = useState("Any make"), [cap, setCap] = useState("Any budget"), s = useStore((x) => x);
   const cars = visible(s).filter((l) => l.v === "motors" && l.cat === "Buy a car"), hit = cars.filter((l) => (make === "Any make" || l.title.includes(make)) && (cap === "Any budget" || l.price <= +cap.replace(/\D/g, "")) && (chip === "EVs" ? /electric/i.test(l.sub) : chip === "Hybrids" ? /hybrid/i.test(l.sub) : chip === "SUVs" ? /suv|x3/i.test(l.title) : true));

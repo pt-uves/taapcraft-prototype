@@ -19,7 +19,7 @@ export default function Vertical() {
   const { key } = useLocalSearchParams<{ key: string }>(), Own = custom[key];
   return Own ? <Own /> : landings[key] ? <Landing k={key} /> : <Plain />;
 }
-/** Categories the client has not drawn yet (Legal) keep the brochure layout. */
+/** Categories without their own landing page (Legal) use this general layout. */
 function Plain() {
   const { key } = useLocalSearchParams<{ key: string }>(), v = vert(key), s = useStore((x) => x), top = useTop();
   if (!v) return <Screen title="Not found" />;

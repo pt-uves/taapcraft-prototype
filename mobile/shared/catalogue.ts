@@ -1,4 +1,4 @@
-// Listings behind the client's meeting 3 screens. Prices and ratings shown on the client's slides are kept; the rest are examples.
+// Sample listings. Prices and ratings are examples.
 import type { Listing } from "./data.ts";
 /** by: "P Name" partner booking, "E Name" partner enquiry, "S vendor-id" native service, "N vendor-id" native product, otherwise a UK brand. */
 export type CatRow = [v: string, cat: string, title: string, sub: string, img: string, price: number, by: string, x?: Partial<Listing>];
