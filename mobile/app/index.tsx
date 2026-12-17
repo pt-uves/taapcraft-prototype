@@ -32,7 +32,7 @@ export function VTile({ k, w = "18.4%" }: { k: string; w?: `${number}%` }) {
   return <Tap on={() => openVertical(k)} label={v.name} style={{ width: w, height: 98, borderRadius: 14, overflow: "hidden", backgroundColor: "#eef3ff", borderWidth: 1, borderColor: "#dfe5f8", boxShadow: "0 3px 9px rgba(40,50,120,.10)" }}>
     <Img n={v.img} style={{ width: "100%", height: 54 }} />
     <View style={{ position: "absolute", top: 36, left: 5, width: 25, height: 25, borderRadius: 13, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", boxShadow: "0 1px 4px rgba(0,0,0,.18)" }}><Icon n={v.icon} s={15} c={v.tint} /></View>
-    <View style={{ flex: 1, alignItems: "center", justifyContent: "flex-end", paddingBottom: 4, paddingHorizontal: 1, paddingTop: 8 }}><T s={10.8} w={700} center lines={2} style={{ lineHeight: 12 }}>{v.name}</T></View>
+    <View style={{ flex: 1, alignItems: "center", justifyContent: "flex-end", paddingBottom: 4, paddingHorizontal: 0, paddingTop: 8 }}><T s={v.name.length > 10 && !v.name.includes(" ") ? 9.8 : 10.8} w={700} center lines={2} style={{ lineHeight: 12 }}>{v.name}</T></View>
   </Tap>;
 }
 const Promo = ({ w, img, icon, t, on }: { w: number; img?: string; icon?: string; t: string; on: () => void }) => <Tap on={on} label={t.replace("\n", " ")} style={{ flex: w, height: 102, borderRadius: 18, overflow: "hidden", backgroundColor: C.navy }}>

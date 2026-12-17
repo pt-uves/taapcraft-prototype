@@ -102,9 +102,12 @@ export function AskBar({ ph = "Ask, plan or book anything...", mic }: { ph?: str
 
 // ---------- screen shell ----------
 export const web = Platform.OS === "web";
-export function useTop() { const i = useSafeAreaInsets(); return web ? 50 : i.top; }
-/** On the web the app runs inside a drawn phone, so we draw the status bar. Real phones show their own. */
-export const FakeStatus = ({ dark }: { dark?: boolean }) => web ? <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, height: 50, zIndex: 30 }}><Row style={{ justifyContent: "space-between", paddingHorizontal: 30, paddingTop: 15 }}><T s={15.5} w={700} c={dark ? "#fff" : C.ink}>9:41</T><Row g={5}><Icon n="cellular" s={16} c={dark ? "#fff" : C.ink} /><Icon n="wifi" s={17} c={dark ? "#fff" : C.ink} /><Icon n="battery-full" s={22} c={dark ? "#fff" : C.ink} /></Row></Row></View> : null;
+/** True inside the drawn phone on a wide screen. The 1024 matches useNarrow() in web/app/stage.tsx. */
+const inFrame = () => { try { return web && window.top!.innerWidth >= 1024; } catch { return true; } };
+const framed = inFrame();
+export function useTop() { const i = useSafeAreaInsets(); return framed ? 50 : web ? Math.max(12, i.top) : i.top; }
+/** The drawn phone needs a drawn status bar. Real phones show their own. */
+export const FakeStatus = ({ dark }: { dark?: boolean }) => framed ? <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, height: 50, zIndex: 30 }}><Row style={{ justifyContent: "space-between", paddingHorizontal: 30, paddingTop: 15 }}><T s={15.5} w={700} c={dark ? "#fff" : C.ink}>9:41</T><Row g={5}><Icon n="cellular" s={16} c={dark ? "#fff" : C.ink} /><Icon n="wifi" s={17} c={dark ? "#fff" : C.ink} /><Icon n="battery-full" s={22} c={dark ? "#fff" : C.ink} /></Row></Row></View> : null;
 export const Header = ({ dark, left, avatar = true }: { dark?: boolean; left?: ReactNode; avatar?: boolean }) => {
   const s = useStore((x) => x), c = dark ? "#fff" : C.ink, unread = s.notes.filter((n) => !n.read && n.to === (s.business ? "vendor" : "customer")).length, count = totals(s.basket).count;
   return <Row g={0} style={{ height: 46, paddingLeft: 16, paddingRight: 14, justifyContent: "space-between" }}>{left ?? <Logo dark={dark} />}<Row g={1}><IconBtn n="search" label="Search" c={c} on={() => go("/search")} /><IconBtn n="notifications-outline" label={`Notifications, ${unread} unread`} c={c} badge={unread} on={() => go("/notifications")} />{!s.business && <IconBtn n="basket-outline" label={`Basket, ${count} items`} c={c} badge={count} on={() => go("/basket")} />}{avatar && <Tap on={() => go("/profile")} label="Your profile" style={{ marginLeft: 5 }}><Avatar n="jack" s={36} ring /></Tap>}</Row></Row>;
@@ -113,9 +116,9 @@ const consumerTabs = [["home", "Home", "/"], ["people", "Social", "/social"], ["
 const bizTabs = [["grid", "Dashboard", "/biz"], ["cube", "Orders", "/biz-orders"], ["calendar", "Bookings", "/biz-bookings"], ["pricetags", "Listings", "/myshop"], ["person", "Profile", "/profile"]];
 export function TabBar({ tab, dark }: { tab?: string; dark?: boolean }) {
   const biz = useStore((s) => s.business), i = useSafeAreaInsets();
-  return <View style={{ backgroundColor: dark ? "#071236" : "#fff", borderTopLeftRadius: 24, borderTopRightRadius: 24, borderTopWidth: dark ? 1 : 0, borderColor: "#2746a8", boxShadow: "0 -6px 22px rgba(30,40,110,.10)", paddingBottom: web ? 20 : Math.max(10, i.bottom) }}>
+  return <View style={{ backgroundColor: dark ? "#071236" : "#fff", borderTopLeftRadius: 24, borderTopRightRadius: 24, borderTopWidth: dark ? 1 : 0, borderColor: "#2746a8", boxShadow: "0 -6px 22px rgba(30,40,110,.10)", paddingBottom: framed ? 20 : Math.max(10, i.bottom) }}>
     <Row g={2} style={{ paddingHorizontal: 8, paddingTop: 7, justifyContent: "space-between" }}>{(biz ? bizTabs : consumerTabs).map(([ic, t, h]) => { const on = tab === t, c = dark && !on ? "#fff" : C.ink; return <Pressable key={t} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={t} onPress={() => router.navigate(h as never)} style={{ flex: 1, alignItems: "center", justifyContent: "flex-end", height: 56, borderRadius: 18, paddingBottom: 6, backgroundColor: on ? C.mint : "transparent" }}>{ic === "ask" ? <View style={{ marginTop: -4 }}><Bot s={38} /></View> : <Icon n={on ? ic : `${ic}-outline`} s={23} c={c} />}<T s={11.5} w={on || ic === "ask" ? 800 : 600} c={c} lines={1}>{t}</T></Pressable>; })}</Row>
-    {web && <View style={{ position: "absolute", bottom: 7, alignSelf: "center", width: 128, height: 5, borderRadius: 3, backgroundColor: dark ? "#fff" : C.ink }} />}
+    {framed && <View style={{ position: "absolute", bottom: 7, alignSelf: "center", width: 128, height: 5, borderRadius: 3, backgroundColor: dark ? "#fff" : C.ink }} />}
   </View>;
 }
 type ScreenProps = { tab?: string; title?: string; sub?: string; children?: ReactNode; dark?: boolean; noBar?: boolean; footer?: ReactNode; head?: ReactNode; skyline?: boolean; right?: ReactNode; pad?: number; gap?: number; bg?: readonly [string, string, ...string[]]; plain?: boolean; photo?: boolean };
@@ -137,7 +140,7 @@ export function Screen({ tab, title, sub, children, dark, noBar, footer, head, s
 }
 export function Skyline({ title, sub, h = 214, left }: { title?: string; sub?: string; h?: number; left?: ReactNode }) {
   const top = useTop();
-  return <View style={{ height: h + (web ? 0 : 10), overflow: "hidden" }}><Img n="skyline" style={{ position: "absolute", left: 0, right: 0, bottom: web ? 8 : 0, width: "100%", height: 124 }} />
+  return <View style={{ height: h + (web ? top - 50 : 10), overflow: "hidden" }}><Img n="skyline" style={{ position: "absolute", left: 0, right: 0, bottom: web ? 8 : 0, width: "100%", height: 124 }} />
     <LinearGradient colors={["#e9f1ff", "#edeeff", "#f0e6ff77", "#f0e6ff00"]} locations={[0, 0.5, 0.68, 0.86]} style={StyleSheet.absoluteFill} />
     <View style={{ paddingTop: top - 4 }}><Header left={left} /><View style={{ paddingHorizontal: 16, marginTop: -2 }}>{title && <T s={23} w={800}>{title}</T>}{sub && <T s={14} c="#262d55">{sub}</T>}</View></View></View>;
 }
