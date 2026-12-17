@@ -1,0 +1,6 @@
+import { useState } from "react";
+import { View } from "react-native";
+import { C, Card, Empty, Field, Icon, Row, Screen, T, Tap, go } from "@/ui";
+import { allBrands, segments } from "@shared/brands.ts";
+export default function Brands() { const [q, setQ] = useState(""), m = (b: string) => b.toLowerCase().includes(q.trim().toLowerCase()), ss = segments.filter((s) => s.brands.some(m));
+  return <Screen title="Brands" sub={`${allBrands.length} and growing, across ${segments.length} departments`} tab="Home" gap={12}><Field placeholder="Find a brand" value={q} onChangeText={setQ} />{ss.length ? ss.map((s) => <Card key={s.name} style={{ gap: 10 }}><Tap on={() => go(`/list/shopping?cat=${s.name}`)} label={s.name}><Row g={10}><Icon n={s.icon} s={22} c={s.tint} /><T s={16} w={800} style={{ flex: 1 }}>{s.name}</T><Icon n="chevron-forward" s={18} /></Row></Tap><View style={{ flexDirection: "row", flexWrap: "wrap", gap: 7 }}>{s.brands.filter(m).map((b) => <Tap key={b} on={() => go(`/brand/${b}`)} label={`${b} in ${s.name}`} style={{ backgroundColor: C.lilac, borderRadius: 14, paddingHorizontal: 12, minHeight: 36, justifyContent: "center" }}><T s={13} w={700}>{b}</T></Tap>)}</View></Card>) : <Empty icon="search" t="No brand found" sub="We add new brands every week." />}</Screen>; }

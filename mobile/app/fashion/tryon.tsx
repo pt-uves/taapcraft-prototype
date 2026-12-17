@@ -1,0 +1,11 @@
+import { useLocalSearchParams } from "expo-router";
+import { useState } from "react";
+import { View } from "react-native";
+import { Btn, C, HScroll, Icon, Img, Row, Screen, Section, T, Tap, go, toast } from "@/ui";
+import { looks } from "@/looks";
+import { addToBasket, byId, gbp } from "@shared/core.ts";
+const wear = ["blazerset", "satin", "floral", "widelegs", "lounge", "jeans", "suit", "hoodie"];
+export default function TryOn() { const p = useLocalSearchParams<{ look?: string }>(), [ready, setReady] = useState(false), [id, setId] = useState(looks.find((l) => l.id === p.look)?.items[0] ?? wear[0]), l = byId(id)!;
+  return <Screen title="Virtual Try-On" sub="Preview a piece before you buy" tab="Home" footer={ready ? <Btn t={`Add to basket, ${gbp(l.price)}`} on={() => { addToBasket(id); toast("Added to basket"); go("/basket"); }} /> : undefined}>
+    {!ready ? <><View style={{ height: 320, borderRadius: 26, backgroundColor: C.lilac, alignItems: "center", justifyContent: "center", gap: 14, borderWidth: 2, borderStyle: "dashed", borderColor: "#b9a6f5" }}><Icon n="body-outline" s={110} c={C.purple} /><T s={17} w={800}>Add a full-length photo</T><T c={C.sub} center style={{ paddingHorizontal: 40 }}>Stand straight, arms relaxed. Your photo stays on your phone.</T></View><Row><Btn kind="ghost" icon="image-outline" t="Choose photo" style={{ flex: 1 }} on={() => setReady(true)} /><Btn kind="purple" icon="camera-outline" t="Take photo" style={{ flex: 1 }} on={() => setReady(true)} /></Row></>
+      : <><View style={{ height: 400, borderRadius: 26, overflow: "hidden" }}><Img n={l.img} style={{ width: "100%", height: "100%" }} /><Row style={{ position: "absolute", left: 12, bottom: 12, backgroundColor: "#fffffff0", borderRadius: 16, padding: 10 }}><Icon n="sparkles" s={18} c={C.purple} /><T w={700}>Sample preview: {l.title}</T></Row></View><Section t="Try another piece"><HScroll gap={8}>{[...new Set([id, ...wear])].map((i) => byId(i)!).map((x) => <Tap key={x.id} label={`Try ${x.title}`} on={() => setId(x.id)} style={{ borderRadius: 15, borderWidth: 3, borderColor: x.id === id ? C.purple : "transparent", overflow: "hidden" }}><Img n={x.img} style={{ width: 78, height: 96 }} /></Tap>)}</HScroll></Section></>}</Screen>; }

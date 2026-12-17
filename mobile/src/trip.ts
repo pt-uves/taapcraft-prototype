@@ -1,0 +1,14 @@
+import { byId } from "@shared/core.ts";
+export type TripLine = { icon: string; t: string; sub: string; id: string; qty: number; ref: string };
+export type TripPlan = { key: string; name: string; title: string; place: string; img: string; prompt: string; when: string; dates: string; nights: number; from: string; to: string; lines: TripLine[]; pkg: { t: string; sub: string; price: number; unit: string }; days: string[]; pins: [number, number, string][] };
+export const plans: TripPlan[] = [
+  { key: "rome", name: "Rome", title: "Your Rome escape", place: "Rome, Italy", img: "rome", prompt: "Plan me a 7-night holiday in Rome for two, including flights, hotel and some experiences, under £2,000.", when: "Jun 2027", dates: "12–19 Jun 2027", nights: 7, from: "12 June", to: "19 June", pkg: { t: "Complete Rome Holiday", sub: "Flights + Hotel (7 nights)", price: 1495, unit: "per couple" },
+    lines: [{ icon: "airplane", t: "Return Flights", sub: "London (LHR) to Rome (FCO)", id: "rome-flight", qty: 2, ref: "TR845K" }, { icon: "bed", t: "Hotel, 7 nights", sub: "Hotel Artemide Roma, central, double room", id: "rome-hotel", qty: 1, ref: "HT9021" }, { icon: "ticket", t: "Colosseum Guided Tour", sub: "Skip the line, for 2 people", id: "colosseum", qty: 2, ref: "EX7784" }],
+    days: ["Arrive, check in, evening walk to the Trevi Fountain", "Colosseum guided tour, then the Forum", "Vatican museums and lunch in Prati", "Free morning, food tour in Trastevere", "Day trip to Tivoli", "Villa Borghese and shopping", "Last espresso, fly home"], pins: [[20, 30, "Vatican"], [48, 44, "Trevi"], [66, 62, "Colosseum"], [52, 18, "Hotel"]] },
+  { key: "santorini", name: "Santorini", title: "Your Santorini anniversary", place: "Santorini, Greece", img: "santorini", prompt: "A 5-day trip to Santorini for our 25th anniversary", when: "May 2027", dates: "14–19 May 2027", nights: 5, from: "14 May", to: "19 May", pkg: { t: "Complete Santorini Holiday", sub: "Flights + Cave hotel (5 nights)", price: 1780, unit: "per couple" },
+    lines: [{ icon: "airplane", t: "Flights and cave hotel", sub: "5 nights, breakfast included", id: "sant5", qty: 2, ref: "SA5120" }, { icon: "car", t: "Private transfer", sub: "Airport to hotel", id: "transfer", qty: 1, ref: "TF3301" }],
+    days: ["Arrive, sunset dinner in Oia", "Boat trip to the volcano", "Beach day at Perissa", "Wine tasting and anniversary dinner", "Slow breakfast, fly home"], pins: [[22, 20, "Oia"], [52, 46, "Hotel"], [70, 68, "Perissa"]] },
+];
+export const planOf = (k?: string) => plans.find((p) => p.key === k) ?? plans[0];
+export const lineTotal = (l: TripLine) => (byId(l.id)?.price ?? 0) * l.qty;
+export const extras: TripLine[] = [{ icon: "car", t: "Airport transfers", sub: "Private car, up to 4", id: "transfer", qty: 1, ref: "TF1180" }, { icon: "key", t: "Car hire, one day", sub: "Unlimited mileage", id: "hire", qty: 1, ref: "CH4402" }];

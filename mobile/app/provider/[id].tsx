@@ -1,0 +1,25 @@
+import { useLocalSearchParams } from "expo-router";
+import { useState } from "react";
+import { View } from "react-native";
+import { Avatar, Badge, Btn, C, Card, Empty, Field, Grid, HScroll, Icon, Img, Pills, Row, Screen, Section, Sheet, Stars, T, Tap, go, toast, useStore } from "@/ui";
+import { Banner, Page, Tiles } from "@/parts";
+import { day, fmtDay, openChat, price, requestQuote, say, set, uid, visible } from "@shared/core.ts";
+import { shopOf } from "@shared/data.ts";
+const reviews = [["Aisha K", "f2", "5 days ago", "Excellent service! Quick response, fixed the issue same day and really professional. Highly recommend."], ["Tom H", "m2", "2 weeks ago", "On time, tidy and the price matched the quote."], ["Priya N", "f3", "Last month", "Explained everything clearly. Would book again."]];
+const calls = [1, 2, 3].flatMap((d) => [day(d, 10), day(d, 15)]);
+export default function Provider() {
+  const { id } = useLocalSearchParams<{ id: string }>(), s = useStore((x) => x), v = s.vendors.find((x) => x.id === id), [quote, setQuote] = useState(false), [video, setVideo] = useState(false), [msg, setMsg] = useState(""), [at, setAt] = useState(calls[0]), [all, setAll] = useState(false);
+  if (!v) return <Screen title="Not found" />;
+  const ls = visible(s).filter((l) => l.sellerId === id), jobs = ls.filter((l) => l.kind === "service"), goods = ls.filter((l) => l.kind !== "service"), person = Object.entries(shopOf).find(([, x]) => x === id)?.[0], best = jobs.find((l) => !l.quote) ?? jobs[0], r = ls[0]?.rating ?? 4.9, n = Math.max(0, ...ls.map((l) => l.reviews));
+  const chat = () => openChat(v.name, v.img);
+  return <Page footer={best && <Btn kind="blue" icon="calendar-outline" t="Book a Service" on={() => go(`/listing/${best.id}`)} />}>
+    <Banner img={v.img} t={v.name} sub={`${v.category} in ${v.area}`} h={156}><Row g={5}><Icon n="star" s={17} c="#ffc933" /><T w={800} c="#fff">{r.toFixed(1)}</T><T s={13} c="#e3eaff">({n.toLocaleString("en-GB")} reviews)</T></Row><Badge t={v.status === "Verified" ? "Verified Professional" : v.status} tone={v.status === "Verified" ? "green" : "amber"} icon="checkmark" /></Banner>
+    <Tiles items={[["Book Now", "calendar", "#16a34a", () => (best ? go(`/listing/${best.id}`) : toast("Nothing to book right now"))], ["Message", "chatbubble-ellipses", "#2563eb", () => go(`/chat/${chat()}`)], ["Video Quote", "videocam", "#7c3aed", () => setVideo(true)], ["Get a Quote", "document-text", "#6d28d9", () => setQuote(true)]]} />
+    <Row g={4}>{[["time-outline", "Same-Day Service"], ["shield-checkmark-outline", "Fully Insured"], ["ribbon-outline", "Qualified & Trained"], ["location-outline", "Local & Trusted"]].map(([i, t]) => <View key={t} style={{ flex: 1, alignItems: "center", gap: 4 }}><Icon n={i} s={23} c={C.teal} /><T s={11.5} w={600} center>{t}</T></View>)}</Row>
+    {jobs.length > 0 && <Section t="Services" on={() => go(`/list/${jobs[0].v}?cat=${jobs[0].cat}`)}><HScroll gap={10}>{jobs.map((l) => <Tap key={l.id} on={() => go(`/listing/${l.id}`)} label={l.title} style={{ width: 124, gap: 5 }}><Img n={l.img} style={{ width: 124, height: 96, borderRadius: 16 }} /><T s={13.5} w={700} lines={2}>{l.title}</T><T s={13} w={800} c={C.teal}>{l.quote ? "From " : ""}{price(l.price)}</T></Tap>)}</HScroll></Section>}
+    {goods.length > 0 && <Section t="Shop"><Grid ls={goods} /></Section>}{!ls.length && <Empty icon="storefront-outline" t="Nothing listed yet" sub="Check back soon." />}
+    <Section t="Reviews" more={all ? "Show less" : "View all"} on={() => setAll(!all)}>{reviews.slice(0, all ? 3 : 1).map(([a, i, w, x]) => <Card key={a} style={{ gap: 8 }}><Row g={10}><Avatar n={i} s={42} /><View style={{ flex: 1 }}><T w={800}>{a}</T><T s={12} c={C.sub}>{w}</T></View><Stars r={5} /></Row><T c="#343b60">{x}</T></Card>)}</Section>
+    {person && <Btn kind="ghost" t="See their social profile" on={() => go(`/person/${person}`)} />}
+    <Sheet open={quote} close={() => setQuote(false)} title="Get a quote"><Field label="What do you need?" multiline value={msg} onChangeText={setMsg} placeholder="Describe the job, your postcode and when suits you" /><Btn t="Send request" disabled={!msg.trim() || !jobs.length} on={() => { requestQuote((jobs.find((l) => l.quote) ?? jobs[0]).id, msg.trim()); setQuote(false); setMsg(""); toast("Request sent"); go("/quotes"); }} /></Sheet>
+    <Sheet open={video} close={() => setVideo(false)} title="Book a video quote"><T c={C.sub}>Show the job on camera and get a price in minutes.</T><Pills items={calls.map((x) => `${fmtDay(x)}, ${new Date(x).getHours()}:00`)} val={`${fmtDay(at)}, ${new Date(at).getHours()}:00`} on={(t) => setAt(calls.find((x) => `${fmtDay(x)}, ${new Date(x).getHours()}:00` === t)!)} style={{ marginHorizontal: 0 }} /><Btn icon="videocam" t="Confirm call" on={() => { const c = chat(); set((z) => ({ cal: [...z.cal, { id: uid("k"), title: `Video quote: ${v.name}`, kind: "Local Services", img: v.img, at, tone: "lilac" }] })); say(c, "You", `Booked a video quote for ${fmtDay(at)} at ${new Date(at).getHours()}:00.`); setVideo(false); toast("Call booked"); go(`/chat/${c}`); }} /></Sheet></Page>;
+}

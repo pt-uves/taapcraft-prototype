@@ -1,0 +1,8 @@
+export type Live = { id: string; t: string; host: string; handle: string; followers: string; place: string; img: string; watching: string; listing: string; bid: number; auction: boolean; chat: [string, string, string][] };
+export const lives: Live[] = [
+  { id: "kick", t: "Sneakers & Streetwear", host: "KickZoneUK", handle: "kickzoneuk", followers: "28.4k", place: "Manchester", img: "sneaker7", watching: "2.4k", listing: "aj1", bid: 220, auction: true, chat: [["f2", "Aisha K", "🔥 That's a steal!"], ["m4", "James P", "Do you have size 9?"], ["m1", "Riz M", "Can you show the box?"], ["f4", "Emma L", "Is it brand new?"]] },
+  { id: "bags", t: "Designer Bags & Accessories", host: "Giulia's Wardrobe", handle: "giulia.rossi", followers: "12.4k", place: "Salford", img: "bag2", watching: "1.1k", listing: "g-bag", bid: 145, auction: false, chat: [["f3", "Priya N", "Love that colour"], ["f7", "Zara K", "Does it come with a dust bag?"]] },
+  { id: "tech", t: "Tech & Gadgets Live Deals", host: "KickZoneUK", handle: "kickzoneuk", followers: "28.4k", place: "Bolton", img: "ps5", watching: "928", listing: "g-ps5", bid: 349, auction: false, chat: [["m2", "Tom H", "Any games included?"]] },
+  { id: "watches", t: "Watches Under the Hammer", host: "Retro Finds", handle: "retrofinds", followers: "4.1k", place: "Leeds", img: "watch", watching: "612", listing: "g-watch", bid: 6250, auction: true, chat: [["m3", "Marco B", "Is the service history there?"]] },
+  { id: "toys", t: "Collectible Bricks", host: "Retro Finds", handle: "retrofinds", followers: "4.1k", place: "Manchester", img: "lego", watching: "403", listing: "g-castle", bid: 74, auction: true, chat: [["f1", "Giulia R", "Any pieces missing?"]] },
+];

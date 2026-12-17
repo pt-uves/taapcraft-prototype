@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Figtree Variable", system-ui, sans-serif;
+  --color-ink: #0b1033;
+  --color-navy: #081a4b;
+  --color-night: #071236;
+  --color-sub: #565e7c;
+  --color-line: #e3e7f5;
+  --color-paper: #f7f8ff;
+  --color-lilac: #eef0ff;
+  --color-aqua: #19dfdc;
+  --color-mint: #8ff7ee;
+  --color-teal: #067a86;
+  --color-link: #0877c9;
+  --color-grape: #7c2df0;
+  --color-violet: #f1e8ff;
+  --shadow-card: 0 1px 2px rgb(30 40 110 / 0.04), 0 8px 24px rgb(60 70 170 / 0.07);
+}
+
+@layer base {
+  body { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+  button, select, summary { cursor: pointer; }
+  button:disabled { cursor: not-allowed; opacity: 0.45; }
+  :focus-visible { outline: 2px solid var(--color-grape); outline-offset: 2px; }
+  h1, h2, h3 { letter-spacing: -0.015em; text-wrap: balance; }
+  table { font-variant-numeric: tabular-nums; }
+}
+@utility hero-grad { background: linear-gradient(100deg, #081a5c, #1e2fb0 52%, #9333ea); }
+@utility night-grad { background: linear-gradient(170deg, #071236, #0b1c55 60%, #24106a); }
+@utility cta-grad { background: linear-gradient(100deg, #0a9a9f, #067a86); }
+@utility purple-grad { background: linear-gradient(100deg, #6d28d9, #a21caf); }
+@utility aqua-grad { background: linear-gradient(100deg, #8ff7ee, #4fe9e6); }
+@utility soft-grad { background: linear-gradient(100deg, #e3fbff, #f3e4ff); }
+
+@keyframes slide-in { from { transform: translateX(40px); opacity: 0; } }
+@keyframes rise { from { transform: translateY(10px); opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .slide-in { animation: slide-in 0.22s ease-out; }
+  .rise { animation: rise 0.22s ease-out; }
+}
+@media print {
+  body * { visibility: hidden; }
+  .print-area, .print-area * { visibility: visible; }
+  .print-area { position: fixed; inset: 0; }
+}

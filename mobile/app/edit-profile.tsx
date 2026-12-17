@@ -1,0 +1,8 @@
+import { useState } from "react";
+import { View } from "react-native";
+import { Avatar, Btn, C, Card, Field, Img, Line, Menu, Screen, Section, back, go, toast, useStore } from "@/ui";
+import { set } from "@shared/core.ts";
+export default function EditProfile() { const me = useStore((s) => s.me), [f, setF] = useState(me), ok = f.name.trim() && f.place.trim();
+  return <Screen title="Edit Profile" tab="Profile" footer={<Btn t="Save changes" disabled={!ok} on={() => { set({ me: { name: f.name.trim(), place: f.place.trim(), bio: f.bio.trim() } }); toast("Profile updated"); back(); }} />}><View style={{ borderRadius: 24, overflow: "hidden", backgroundColor: "#fff" }}><Img n="banner" style={{ width: "100%", height: 110 }} /><View style={{ alignItems: "center", marginTop: -48, paddingBottom: 14, gap: 8 }}><Avatar n="jack" s={96} ring /><Btn small kind="ghost" icon="camera-outline" t="Change photo" on={() => toast("Pick a photo from your phone")} /></View></View>
+    <Field label="Name" value={f.name} onChangeText={(name) => setF({ ...f, name })} /><Field label="Location" value={f.place} onChangeText={(place) => setF({ ...f, place })} /><Field label="Bio" multiline maxLength={150} hint={`${f.bio.length}/150`} value={f.bio} onChangeText={(bio) => setF({ ...f, bio })} />
+    <Section t="Make it yours"><Card><Menu icon="happy-outline" t="Create Your Emoji" sub="A pack that looks like you" tint="#ea580c" on={() => go("/emoji")} /><Line /><Menu icon="sparkles-outline" t="Taapi's personality" sub="How your assistant talks to you" tint={C.purple} on={() => go("/personality")} /></Card></Section></Screen>; }

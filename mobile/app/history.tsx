@@ -1,0 +1,3 @@
+import { Btn, C, Card, Empty, Icon, Row, Screen, T, go, useStore } from "@/ui";
+import { ago } from "@shared/core.ts";
+export default function H() { const h = useStore((s) => s.askHistory); return <Screen title="Previous chats" tab="AskTaapi" gap={10}><Btn t="Start a new chat" icon="add" on={() => go("/chat-ai")} />{h.length ? h.map((x) => <Card key={x.id} on={() => go(`/chat-ai?q=${x.title}`)}><Row g={12}><Icon n="chatbubble-ellipses" s={22} c={C.purple} /><T s={15} w={700} style={{ flex: 1 }} lines={2}>{x.title}</T><T s={12.5} c={C.sub}>{ago(x.at)}</T></Row></Card>) : <Empty icon="chatbubbles-outline" t="No chats yet" sub="Ask Taapi something to get started." />}</Screen>; }

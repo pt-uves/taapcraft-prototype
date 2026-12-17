@@ -1,0 +1,10 @@
+import { useState } from "react";
+import { View } from "react-native";
+import { Btn, C, Card, Img, Pills, Row, Section, T, go } from "@/ui";
+import { Banner, Page, Shot, Two } from "@/parts";
+import { acts, styles } from "@/ent";
+const how: [string, string, string][] = [["people", "Form your group", "Invite up to five friends"], ["musical-notes", "Pick a style", "90s pop to hip-hop"], ["videocam", "Record your part", "Everyone films on their own phone"], ["trophy", "Battle and win", "Fans vote. The best go viral."]];
+export default function Pop() { const [t, setT] = useState("For You"); const tap = (x: string) => (x === "Create" ? go("/pop/new") : x === "Battles" ? go("/pop/battles") : setT(x));
+  return <Page><Banner img="group4" icon="sparkles" t="Pop Group Challenge" sub="Build your own pop group with friends and take on the country." cta="Create your group" on={() => go("/pop/new")} h={176} /><Pills fit items={["For You", "Create", "Challenges", "Battles"]} val={t} on={tap} />
+    {t === "For You" ? <><Section t="How it works"><Two>{how.map(([i, a, b], n) => <Card key={i} style={{ width: "48.6%", gap: 5 }}><T s={22} w={800} c={C.purple}>{n + 1}</T><T s={15} w={800}>{a}</T><T s={12.5} c={C.sub}>{b}</T></Card>)}</Two></Section><Section t="Choose your style"><Two>{styles.map(([a, i, b]) => <Shot key={a} img={i} t={a} sub={b} w="48.6%" h={150} on={() => go(`/pop/new?style=${encodeURIComponent(a)}`)} />)}</Two></Section></> : <Section t="Open challenges">{acts.filter((a) => /Dance|Pop|Creator/.test(a[1])).map((a) => <Card key={a[0]} p={9} on={() => go(`/entertainment?rec=${a[0]}`)}><Row g={12}><Img n={a[2]} style={{ width: 78, height: 66, borderRadius: 14 }} /><View style={{ flex: 1 }}><T s={15.5} w={800}>{a[0]}</T><T s={12.5} c={C.sub}>{a[3]} groups in</T></View><Btn small kind="purple" t="Enter" on={() => go(`/entertainment?rec=${a[0]}`)} /></Row></Card>)}</Section>}
+    <Btn kind="ghost" icon="flash-outline" t="See this week's battles" on={() => go("/pop/battles")} /></Page>; }

@@ -1,0 +1,18 @@
+import { useState } from "react";
+import { View } from "react-native";
+import { AskBar, Bot, Btn, C, Card, Empty, G, Grad, Icon, Row, Screen, Section, T, Tap, go, useStore } from "@/ui";
+import { gbp } from "@shared/core.ts";
+import { cats, spend } from "@/spend";
+export default function Spending() {
+  const [p, setP] = useState<keyof typeof spend>("This month"), d = spend[p], bank = useStore((s) => s.connected.bank);
+  if (!bank) return <Screen title="Your spending" tab="AskTaapi"><Empty icon="card-outline" t="Connect your bank" sub="Read only, through Plaid. Taapi can then show where your money goes." cta="Connect" on={() => go("/connected")} /></Screen>;
+  return <Screen title="Your spending" sub="Here's where your money went, Jack." tab="AskTaapi" right={<Bot s={46} />}>
+    <Row g={0} style={{ backgroundColor: "#fff", borderRadius: 24, borderWidth: 1, borderColor: C.line, padding: 3 }}>{(Object.keys(spend) as (keyof typeof spend)[]).map((k) => <Tap key={k} on={() => setP(k)} label={k} style={{ flex: 1, borderRadius: 21, overflow: "hidden" }}><Grad c={k === p ? G.aqua : ["#fff", "#fff"]} style={{ height: 40, alignItems: "center", justifyContent: "center" }}><T w={k === p ? 800 : 600}>{k}</T></Grad></Tap>)}</Row>
+    <Grad c={["#3adcf0", "#c9a4ff"]} style={{ borderRadius: 22, padding: 1.5 }}><View style={{ backgroundColor: "#fff", borderRadius: 21, padding: 14 }}><Row><View style={{ flex: 1 }}><T c={C.sub}>Total spent</T><T s={30} w={800}>{gbp(d.total)}</T><Row g={4}><Icon n={d.delta < 0 ? "arrow-down" : "arrow-up"} s={15} c={d.delta < 0 ? C.green : C.amber} /><T s={13} w={700} c={d.delta < 0 ? C.green : C.amber}>{Math.abs(d.delta)}% {d.delta < 0 ? "less" : "more"} than last {p.slice(5)}</T></Row></View><Tap on={() => go("/connected")} label="Connected bank accounts"><Row><View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: C.navy, alignItems: "center", justifyContent: "center" }}><Icon n="business" c="#fff" /></View><T s={12.5} w={600}>3 connected{"\n"}bank accounts</T></Row></Tap></Row></View></Grad>
+    <Section t="Where your money went"><Row g={2} style={{ height: 22, borderRadius: 11, overflow: "hidden" }}>{cats.map((c, i) => <View key={c[0]} style={{ flex: d.rows[i], height: 22, backgroundColor: c[2] }} />)}</Row>
+      {cats.map(([n, i, c], k) => <Card key={n} p={10} on={() => go(`/transactions?cat=${n}`)}><Row g={11}><View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: c, alignItems: "center", justifyContent: "center" }}><Icon n={i} s={18} c="#fff" /></View><T s={15} w={700} style={{ flex: 1 }}>{n}</T><T c={C.sub} w={600}>{Math.round((d.rows[k] / d.total) * 100)}%</T><T w={800} style={{ minWidth: 84, textAlign: "right" }}>{gbp(d.rows[k])}</T><Icon n="chevron-forward" s={16} /></Row></Card>)}</Section>
+    <Grad c={["#e3fbff", "#f3e4ff"]} style={{ borderRadius: 22, padding: 15, gap: 8, borderWidth: 1, borderColor: "#bfe6f5" }}><Row><Icon n="sparkles" c={C.blue} /><T s={17} w={800}>Taapi's insights</T></Row><T s={15}>You've got 6 recurring subscriptions. Want me to check if you could save money?</T><Btn small t="Review my subscriptions" on={() => go("/subs")} style={{ alignSelf: "flex-start" }} /></Grad>
+    <Row g={9}>{[["receipt-outline", "Transactions", "/transactions"], ["people-outline", "Split a bill", "/split"], ["wallet-outline", "My budgets", "/budgets"], ["calendar-outline", "Life Log", "/life?tab=My Life Log"]].map(([i, t, h]) => <Card key={t} on={() => go(h)} style={{ flex: 1, alignItems: "center", gap: 6 }} p={10}><Icon n={i} s={25} c={C.blue} /><T s={12} w={700} center>{t}</T></Card>)}</Row>
+    <AskBar ph="Ask about your spending..." />
+  </Screen>;
+}

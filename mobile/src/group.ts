@@ -1,0 +1,5 @@
+import { bookTrip, set } from "@shared/core.ts";
+export const each = 1000;
+/** Books Barcelona for the whole group as one travel-partner booking. */
+export const bookGroup = (people: number, how: string) => bookTrip([{ id: "bcn-group", qty: people }], how, { title: "Barcelona Group Trip", place: "Barcelona, Spain", img: "barcelona", dates: "12–17 May 2027", people, total: each * people, days: ["Arrive, tapas in El Born", "Sagrada Família and Park Güell", "Beach and boat trip", "Tapas tour", "Free day", "Fly home"], items: [{ icon: "airplane", t: "Flights", sub: "London (LHR) to Barcelona (BCN)", ref: "BA6612" }, { icon: "bed", t: "Hotel", sub: "4-star city hotel, 5 nights", ref: "HT7730" }, { icon: "car", t: "Transfers", sub: "Return for your group", ref: "TF5518" }, { icon: "ticket", t: "Experiences", sub: "Sagrada Família, tapas tour and more", ref: "EX9014" }] });
+export const markPaid = (name: string) => set((s) => ({ group: s.group.map((p) => (p.name === name ? { ...p, paid: !p.paid } : p)) }));

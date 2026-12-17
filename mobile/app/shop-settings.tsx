@@ -1,0 +1,6 @@
+import { useState } from "react";
+import { View } from "react-native";
+import { Btn, C, Card, Field, Line, Pills, Row, Screen, Section, T, Toggle, back, go, toast, useStore } from "@/ui";
+import { set } from "@shared/core.ts";
+export default function ShopSettings() { const p = useStore((s) => s.prefs), [name, setName] = useState("Jack's Shop"), [area, setArea] = useState("Across the UK");
+  return <Screen title="Shop Settings" tab="Profile" footer={<Btn t="Save" disabled={!name.trim()} on={() => { toast("Shop settings saved"); back(); }} />}><Field label="Shop name" value={name} onChangeText={setName} /><Section t="Where you deliver"><Pills items={["Collection only", "Within 25 miles", "Across the UK"]} val={area} on={setArea} /></Section><Card>{[["shopHoliday", "Holiday mode", "Hide everything while you're away"], ["shopOffers", "Accept offers", "Let buyers suggest a price"], ["shopMsgs", "Messages from buyers", "Questions land in your chats"]].map(([k, t, sub], i) => <View key={k}>{i > 0 && <Line />}<Row style={{ paddingVertical: 11 }}><View style={{ flex: 1 }}><T s={15} w={700}>{t}</T><T s={12.5} c={C.sub}>{sub}</T></View><Toggle label={t} v={!!p[k]} on={() => set({ prefs: { ...p, [k]: !p[k] } })} /></Row></View>)}</Card><Btn kind="ghost" icon="cash-outline" t="Payouts and bank details" on={() => go("/biz-payouts")} /></Screen>; }

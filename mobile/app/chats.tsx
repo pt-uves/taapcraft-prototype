@@ -1,0 +1,4 @@
+import { View } from "react-native";
+import { Avatar, C, Card, Row, Screen, T, go, useStore } from "@/ui";
+import { ago } from "@shared/core.ts";
+export default function Chats() { const cs = useStore((s) => s.chats); return <Screen title="Messages" tab="Social" gap={10}>{cs.map((c) => { const m = c.msgs[c.msgs.length - 1]; return <Card key={c.id} on={() => go(`/chat/${c.id}`)}><Row g={12}><Avatar n={c.img} s={52} /><View style={{ flex: 1 }}><T s={16} w={800} lines={1}>{c.name}</T><T s={13.5} c={C.sub} lines={1}>{m ? `${m.by}: ${m.text}` : "Say hello"}</T></View><View style={{ alignItems: "flex-end", gap: 5 }}><T s={12} c={C.sub}>{m ? ago(m.at) : ""}</T>{c.unread > 0 && <View style={{ backgroundColor: C.purple, borderRadius: 10, minWidth: 20, alignItems: "center", paddingHorizontal: 5 }}><T s={12} w={800} c="#fff">{c.unread}</T></View>}</View></Row></Card>; })}</Screen>; }

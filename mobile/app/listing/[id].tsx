@@ -1,0 +1,35 @@
+import { useLocalSearchParams } from "expo-router";
+import { useState } from "react";
+import { View } from "react-native";
+import { Badge, Btn, C, Card, Empty, Field, Grad, Held, HScroll, Icon, IconBtn, Img, ListingPrice, Pills, Qty, Row, Save, Screen, Section, Sheet, Stars, T, Tap, Tile, back, go, toast, useStore, useTop } from "@/ui";
+import PropertyDetail from "@/screens/property-detail";
+import { addToBasket, byId, day, fmtDay, openChat, price, rank, requestQuote, submitEnquiry, vert, visible } from "@shared/core.ts";
+const dates = Array.from({ length: 10 }, (_, i) => day(i + 1));
+const reviews = [["Priya N.", "Exactly as described and really easy to book."], ["Tom H.", "Great communication. Would use again."], ["Sarah B.", "Good value and on time."]];
+export default function Listing() { const { id } = useLocalSearchParams<{ id: string }>(), l = byId(id); return l?.v === "property" ? <PropertyDetail l={l} /> : <Detail />; }
+function Detail() {
+  const { id } = useLocalSearchParams<{ id: string }>(), s = useStore((x) => x), l = byId(id), top = useTop();
+  const [opt, setOpt] = useState(l?.options?.[0] ?? ""), [q, setQ] = useState(1), [d, setD] = useState(dates[3]), [sheet, setSheet] = useState(false), [msg, setMsg] = useState("");
+  if (!l) return <Screen title="No longer available"><Empty icon="pricetag-outline" t="This listing has gone" sub="The seller removed it. Here's plenty more to see." cta="Browse TaapCraft" on={() => go("/categories")} /></Screen>;
+  const v = vert(l.v), dated = l.kind === "booking" || (l.kind === "service" && !l.quote), out = l.stock === 0, mine = l.sellerId === "v-jack", off = !visible(s).some((x) => x.id === id);
+  const more = rank(visible(s).filter((x) => x.v === l.v && x.id !== l.id)).slice(0, 6);
+  const when = () => { const t = opt.match(/(\d{1,2})[:.](\d{2})\s?(pm)?/); const x = new Date(d); if (t) x.setHours(+t[1] + (t[3] && +t[1] < 12 ? 12 : 0), +t[2]); return x.toISOString(); };
+  const add = () => { addToBasket(l.id, { qty: q, option: opt || undefined, date: dated ? when() : undefined }); toast("Added to basket"); };
+  const enquiry = l.kind === "enquiry" || l.quote;
+  const footer = mine ? <Btn t="Manage in MyShop" kind="ghost" on={() => go("/myshop")} /> : off || out ? <Btn t={out ? "Sold out" : "Not available"} disabled /> : enquiry ? <Btn t={l.quote ? "Request a quote" : l.v === "jobs" ? "Apply now" : "Send an enquiry"} on={() => setSheet(true)} /> :
+    <Row g={10}><View><T s={12} c={C.sub}>Total</T><T s={19} w={800}>{price(Math.round(l.price * q * 100) / 100)}</T></View><Btn t={dated ? "Add booking" : "Add to basket"} kind="ghost" on={add} style={{ flex: 1 }} /><Btn t={dated ? "Book now" : "Buy now"} on={() => { add(); go("/basket"); }} style={{ flex: 1 }} /></Row>;
+  return <Screen tab="Home" photo footer={footer} head={<View><Img n={l.img} label={l.title} style={{ width: "100%", height: 320 }} /><Grad h={false} c={["rgba(8,12,50,.6)", "rgba(8,12,50,0)"]} style={{ position: "absolute", top: 0, left: 0, right: 0, height: 80 }} /><Row style={{ position: "absolute", top: top, left: 12, right: 12, justifyContent: "space-between" }}><View style={{ backgroundColor: "#ffffffee", borderRadius: 20 }}><IconBtn n="chevron-back" label="Back" on={back} /></View><Row><View style={{ backgroundColor: "#ffffffee", borderRadius: 20 }}><IconBtn n="share-social-outline" label="Share to social" on={() => go(`/create?tag=${l.id}`)} /></View><Save id={l.id} /></Row></Row></View>}>
+    <View style={{ gap: 7 }}><Row style={{ justifyContent: "space-between" }}><Badge t={l.source === "native" ? "TaapCraft seller" : l.source === "marketplacer" ? "UK brand" : "Trusted partner"} tone={l.source === "native" ? "green" : "purple"} icon={l.source === "native" ? "shield-checkmark" : "ribbon"} />{l.v !== "jobs" && <Stars r={l.rating} n={l.reviews} />}</Row><T s={25} w={800}>{l.title}</T><T s={15} c={C.sub}>{l.sub}</T><ListingPrice l={l} s={22} /></View>
+    <Card on={l.source === "native" ? () => go(`/provider/${l.sellerId}`) : undefined}><Row g={12}><View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: C.violet, alignItems: "center", justifyContent: "center" }}><Icon n={l.source === "native" ? "storefront" : "business"} c={C.purple} /></View><View style={{ flex: 1 }}><T w={800} s={15.5}>{l.seller}</T><T s={12.5} c={C.sub}>{l.source === "native" ? `Verified by Ryft${l.loc ? `, ${l.loc}` : ""}` : `In ${v?.name}`}</T></View>{l.source === "native" && !mine && <Btn small kind="ghost" t="Message" on={() => go(`/chat/${openChat(l.seller, s.vendors.find((x) => x.id === l.sellerId)?.img ?? "shop")}`)} />}</Row></Card>
+    {dated && <Section t="Pick a date"><HScroll gap={8}>{dates.map((x) => { const on = x === d, dt = new Date(x); return <Tap key={x} on={() => setD(x)} label={fmtDay(x)} style={{ width: 58, paddingVertical: 9, borderRadius: 18, alignItems: "center", backgroundColor: on ? C.mint : "#fff", borderWidth: 1, borderColor: on ? C.teal : C.line }}><T s={12} w={600} c={C.sub}>{dt.toLocaleDateString("en-GB", { weekday: "short" })}</T><T s={20} w={800}>{dt.getDate()}</T><T s={11.5} c={C.sub}>{dt.toLocaleDateString("en-GB", { month: "short" })}</T></Tap>; })}</HScroll></Section>}
+    {!!l.options?.length && !enquiry && <Section t={dated ? "Choose an option" : /UK|^X?S$/.test(l.options[0]) ? "Size" : "Option"}><Pills items={l.options} val={opt} on={setOpt} /></Section>}
+    {!enquiry && <Row style={{ justifyContent: "space-between" }}><View><T s={16} w={800}>{l.unit === "person" ? "People" : l.unit === "night" ? "Nights" : "Quantity"}</T>{l.stock !== undefined && l.source === "native" && <T s={12.5} c={C.sub}>{l.stock} available</T>}</View><Qty q={q} max={l.stock ?? 9} on={(n) => n > 0 && setQ(n)} /></Row>}
+    <Section t="About"><T s={15} c="#343b60" style={{ lineHeight: 22 }}>{l.desc || `${l.title}. ${l.sub}`}</T>{l.delivery && <Row><Icon n="cube-outline" c={C.teal} /><T w={600}>{l.delivery}</T></Row>}</Section>
+    {!enquiry && <Held />}
+    {l.v !== "jobs" && l.reviews > 0 && <Section t="Reviews">{reviews.map(([n, t]) => <Card key={n}><Row style={{ justifyContent: "space-between" }}><T w={700}>{n}</T><Stars r={5} /></Row><T c={C.sub} style={{ marginTop: 4 }}>{t}</T></Card>)}</Section>}
+    <Section t="You may also like"><HScroll>{more.map((x) => <Tile key={x.id} l={x} w={172} />)}</HScroll></Section>
+    <Sheet open={sheet} close={() => setSheet(false)} title={l.quote ? "Request a quote" : l.v === "jobs" ? "Apply for this role" : "Send an enquiry"}>
+      <Field label={l.quote ? "What do you need?" : "Your message"} multiline value={msg} onChangeText={setMsg} placeholder={l.quote ? "Date, number of guests, postcode, anything special..." : "Hi, I'm interested in this. When can we speak?"} /><T s={13} c={C.sub}>We'll share your name and message with {l.seller}. Your phone number stays private.</T>
+      <Btn t={l.quote ? "Send request" : "Confirm and send"} disabled={!!l.quote && !msg.trim()} on={() => { setSheet(false); if (l.quote) { requestQuote(l.id, msg.trim()); toast("Request sent"); go("/quotes"); } else go(`/order/${submitEnquiry(l.id)}`); }} /></Sheet>
+  </Screen>;
+}

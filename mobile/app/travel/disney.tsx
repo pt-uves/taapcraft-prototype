@@ -1,0 +1,5 @@
+import { View } from "react-native";
+import { Grad, Img, LRow, Screen, Section, T, useStore } from "@/ui";
+import { FeatCard, TaapiCard, Two } from "@/parts";
+import { visible } from "@shared/core.ts";
+export default function Disney() { const ls = visible(useStore((s) => s)).filter((l) => l.cat === "Disney"); return <Screen title="Disney" sub="Florida, California and Paris" tab="Home"><View style={{ height: 200, borderRadius: 26, overflow: "hidden" }}><Img n="orlando" style={{ position: "absolute", width: "100%", height: "100%" }} /><Grad h={false} c={["rgba(8,12,50,0)", "rgba(8,12,50,.88)"]} style={{ flex: 1, justifyContent: "flex-end", padding: 16 }}><T s={25} w={800} c="#fff">Make it magical</T><T c="#fff">Flights, hotel and park tickets in one basket.</T></Grad></View><Two>{ls.slice(0, 2).map((l) => <FeatCard key={l.id} id={l.id} />)}</Two><Section t="Tickets and add-ons">{ls.slice(2).map((l) => <LRow key={l.id} l={l} />)}</Section><TaapiCard t="AskTaapi Travel" sub="Tell me the ages and I'll plan each park day." q="/travel/planner" btn="Plan it" /></Screen>; }

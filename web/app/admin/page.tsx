@@ -1,0 +1,17 @@
+"use client";
+import { BadgePercent, Banknote, Flag, Lock, Scale, Store, Undo2 } from "lucide-react";
+import Link from "next/link";
+import { Bars, Columns, Split } from "@/components/charts";
+import { Hero } from "@/components/shell";
+import { Avatar, Badge, Card, Stat } from "@/components/ui";
+import { byDay, rowsFor, sumBy } from "@/lib/stats";
+import { useStore } from "@/lib/store";
+import { ago, fmtTime, gbp, money, vert } from "@shared/core.ts";
+export default function Dashboard() {
+  const s = useStore((x) => x), m = money(), rows = rowsFor(), london = s.regions.find((r) => r.name === "London")!, src = (k: string) => rows.filter((r) => r.source === k && r.funds !== "Refunded").reduce((a, r) => a + r.gross, 0);
+  const todo = [[Store, "Vendors to check", s.vendors.filter((v) => v.status === "Pending").length, "/admin/vendors"], [Flag, "Reported posts", s.posts.filter((p) => p.status === "Reported").length, "/admin/moderation"], [Undo2, "Refund requests", s.orders.filter((o) => o.items.some((i) => i.status === "Refund requested")).length, "/admin/orders"], [Scale, "Money mismatches", s.recon.filter((r) => !r.resolved).length, "/admin/reconciliation"]] as const;
+  return <div className="space-y-5"><Hero title="TaapCraft today" sub={`${london.users.toLocaleString("en-GB")} people and ${london.vendors} businesses in London. Launch target: 10,000 users.`} />
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"><Stat icon={Banknote} tone="blue" label="Sales, all sources" value={gbp(m.gross)} note={`${m.orders} orders`} /><Stat icon={BadgePercent} tone="green" label="TaapCraft fees" value={gbp(m.fees)} note={`${m.gross ? ((m.fees / m.gross) * 100).toFixed(1) : 0}% of sales`} /><Stat icon={Lock} tone="amber" label="Held by Ryft" value={gbp(m.heldGross)} note="Until delivery" /><Stat icon={Undo2} tone="red" label="Refunded" value={gbp(m.refunded)} /></div>
+    <div className="grid gap-5 xl:grid-cols-[1.7fr_1fr]"><Card title="Sales by day" sub="Last 30 days"><Columns name="Sales" data={byDay(rows, 30)} fmt={(n) => gbp(n, 0)} h={230} /></Card><Card title="Waiting for you"><ul className="space-y-2">{todo.map(([I, t, n, h]) => <li key={t}><Link href={h} className="flex items-center gap-3 rounded-2xl bg-paper p-3.5 hover:bg-lilac"><I size={20} className="text-grape" aria-hidden /><span className="flex-1 font-semibold">{t}</span><Badge tone={n ? "amber" : "green"}>{n ? String(n) : "Clear"}</Badge></Link></li>)}</ul></Card></div>
+    <div className="grid gap-5 lg:grid-cols-3"><Card title="Sales by area"><Bars data={sumBy(rows, (r) => vert(r.v)?.name ?? r.v).slice(0, 6)} fmt={(n) => gbp(n, 0)} /></Card><Card title="Where sales come from"><Split data={[{ label: "TaapCraft sellers", value: src("native") }, { label: "Marketplacer", value: src("marketplacer") }, { label: "Partners", value: src("partner") }]} fmt={(n) => gbp(n, 0)} /></Card><Card title="Latest orders" action={<Link href="/admin/orders" className="text-sm font-bold text-link">View all</Link>}><ul className="space-y-3.5">{s.orders.slice(0, 5).map((o) => <li key={o.id} className="flex items-center gap-3"><Avatar n={o.customerImg} /><span className="min-w-0 flex-1"><b className="block truncate text-sm">{o.customer}</b><span className="text-[13px] text-sub">{o.id}, {ago(o.at) === "now" ? "just now" : Date.now() - +new Date(o.at) < 36e5 ? fmtTime(o.at) : `${ago(o.at)} ago`}</span></span><b className="text-sm">{gbp(o.total)}</b></li>)}</ul></Card></div></div>;
+}

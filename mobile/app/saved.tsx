@@ -1,0 +1,2 @@
+import { Empty, Grid, Screen, go, useStore } from "@/ui";
+export default function Saved() { const s = useStore((x) => x), ls = s.listings.filter((l) => s.saved.includes(l.id)); return <Screen title="Saved" tab="My Life">{ls.length ? <Grid ls={ls} /> : <Empty icon="bookmark-outline" t="Nothing saved yet" sub="Tap the bookmark on anything you like." cta="Explore" on={() => go("/categories")} />}</Screen>; }
